@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-business-edge
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.businessedgerecords.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-business-edge")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3573)
+    (:md/sha256 "a391c177f79a1afd2d7ef37925c54d687b2e359c0602e5c972256af5b7b3baa9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2114)
+    (:md/sha256 "2ca55f7448c60d73521036611af9e6585136b46c596c3ec5040b9cd2ca780000"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7571)
+    (:md/sha256 "a456983588ddbc3c01affee229f1685179d9df9c39464d79fa8e3a942511c572"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 20020)
+    (:md/sha256 "14d56fadc91b3c3f91e7e9051f8d7d3aa3d21368daef4ef5fae6fd68e1dcee45"))
+
+)

@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerEdgeComponent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentCid: {
-      displayName: 'ComponentCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cidDigest: {
+      displayName: 'CidDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    componentId: {
+      displayName: 'ComponentId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,16 +59,10 @@ export namespace registerEdgeComponent {
       nullable: false;
       type: 'string';
     };
-    isSealed: {
-      displayName: 'IsSealed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    lifecycleState: {
-      displayName: 'LifecycleState';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     registeredAt: {
@@ -64,6 +70,18 @@ export namespace registerEdgeComponent {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,14 @@ export namespace registerEdgeComponent {
   };
 
   /**
-   * Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID.
+   * Creates a new EdgeComponent record with initial status of draft and computes the validation digest.
    */
   export interface Params {
-    readonly componentCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cidDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly componentId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +123,13 @@ export namespace registerEdgeComponent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerEdgeComponent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID.
+     * Creates a new EdgeComponent record with initial status of draft and computes the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerEdgeComponent.Params,
@@ -132,21 +156,24 @@ export namespace registerEdgeComponent {
 }
 
 /**
- * Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID.
+ * Creates a new EdgeComponent record with initial status of draft and computes the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} componentCid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [cidDigest]
+ * @param {ActionParam.PrimitiveType<"string">} componentId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
- * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} version
@@ -154,7 +181,7 @@ export namespace registerEdgeComponent {
 export interface registerEdgeComponent extends ActionDefinition<registerEdgeComponent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerEdgeComponent';
-    description: 'Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID.';
+    description: 'Creates a new EdgeComponent record with initial status of draft and computes the validation digest.';
     displayName: 'Register Edge Component';
     modifiedEntities: {
       EdgeComponent: {

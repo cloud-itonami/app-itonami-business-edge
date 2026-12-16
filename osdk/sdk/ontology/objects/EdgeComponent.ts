@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { TenantRecord } from './TenantRecord.js';
 import type { CustomDomainBinding } from './CustomDomainBinding.js';
 import type { ApiKeyMetadata } from './ApiKeyMetadata.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +21,49 @@ import type {
 
 export namespace EdgeComponent {
   export type PropertyKeys =
-    | 'componentCid'
+    | 'canonicalTargetId'
+    | 'cidDigest'
+    | 'componentId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSealed'
-    | 'lifecycleState'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest'
     | 'version';
 
   export interface Links {
-    readonly authorizingApiKey: $SingleLinkAccessor<ApiKeyMetadata>;
+    readonly authorizingKey: $SingleLinkAccessor<ApiKeyMetadata>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly domainBindings: CustomDomainBinding.ObjectSet;
     readonly owningTenant: $SingleLinkAccessor<TenantRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentCid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentCid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CidDigest'
+     */
+    readonly cidDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentId'
+     */
+    readonly componentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +97,27 @@ export namespace EdgeComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsSealed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSealed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LifecycleState'
-     */
-    readonly lifecycleState: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface EdgeComponent extends $ObjectTypeDefinition {
     strictProps: EdgeComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeComponent';
-    description: 'A WASM component registered in the edge record layer, identified by its content-addressed CID and tracked through lifecycle states.';
+    description: 'A versioned WASM component record that exists in the edge registry but is not executed here.';
     displayName: 'Edge Component';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface EdgeComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingApiKey: $ObjectMetadata.Link<ApiKeyMetadata, false>;
+      authorizingKey: $ObjectMetadata.Link<ApiKeyMetadata, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       domainBindings: $ObjectMetadata.Link<CustomDomainBinding, true>;
       owningTenant: $ObjectMetadata.Link<TenantRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +194,21 @@ export interface EdgeComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentCid'
+       *   display name: 'CanonicalTargetId'
        */
-      componentCid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CidDigest'
+       */
+      cidDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentId'
+       */
+      componentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +242,27 @@ export interface EdgeComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSealed'
+       *   display name: 'OntologyVerificationState'
        */
-      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LifecycleState'
-       */
-      lifecycleState: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

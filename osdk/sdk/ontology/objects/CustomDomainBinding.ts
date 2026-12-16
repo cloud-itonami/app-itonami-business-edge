@@ -18,14 +18,17 @@ import type {
 export namespace CustomDomainBinding {
   export type PropertyKeys =
     | 'boundAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'domainName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'tlsStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revokedAt'
+    | 'tlsVerified'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -40,6 +43,12 @@ export namespace CustomDomainBinding {
      *   display name: 'BoundAt'
      */
     readonly boundAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace CustomDomainBinding {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TlsStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tlsStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevokedAt'
+     */
+    readonly revokedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TlsVerified'
+     */
+    readonly tlsVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface CustomDomainBinding extends $ObjectTypeDefinition {
     strictProps: CustomDomainBinding.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CustomDomainBinding';
-    description: 'A binding record that associates a custom domain with an edge component or tenant namespace.';
+    description: 'A record linking a custom domain to an edge component for routing purposes.';
     displayName: 'Custom Domain Binding';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface CustomDomainBinding extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       boundComponent: $ObjectMetadata.Link<EdgeComponent, false>;
@@ -157,6 +178,12 @@ export interface CustomDomainBinding extends $ObjectTypeDefinition {
        *   display name: 'BoundAt'
        */
       boundAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface CustomDomainBinding extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TlsStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      tlsStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevokedAt'
+       */
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TlsVerified'
+       */
+      tlsVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -6,63 +6,60 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-business-edge")
   (:iri-base "https://itonami.cloud/ns/business-edge-records#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :business-edge-records/EdgeComponent
     (:extends [:kotoba/Resource])
-    (:implements [:business-edge-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :business-edge-records/entityId)
-    (:required [:business-edge-records/entityId :business-edge-records/componentCid :business-edge-records/version :business-edge-records/lifecycleState :business-edge-records/registeredAt :business-edge-records/isSealed])
-    (:invariant "isSealed == true implies sealedAt is not null and no further mutations to metering fields are permitted.")
-    (:meaning "Enforces that once a MeteringTotal is sealed, its invocationCount and totalBytesServed fields become immutable and the substrate cannot decr"))
+    (:required [:business-edge-records/entityId :business-edge-records/componentId :business-edge-records/version :business-edge-records/status :business-edge-records/cidDigest :business-edge-records/registeredAt])
+    (:invariant "status == 'active' implies validationDigest != null && executionMode == 'VALIDATE_AND_EXECUTE'")
+    (:meaning "Enforces that an EdgeComponent cannot transition to active without a valid validationDigest and VALIDATE_AND_EXECUTE executionMode."))
 
   (class :business-edge-records/CustomDomainBinding
     (:extends [:kotoba/Resource])
-    (:implements [:business-edge-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :business-edge-records/entityId)
-    (:required [:business-edge-records/entityId :business-edge-records/domainName :business-edge-records/tlsStatus :business-edge-records/boundAt :business-edge-records/isActive])
-    (:invariant "lifecycleState transitions are monotonic along the ordered set [draft, active, deprecated, retired].")
-    (:meaning "Guarantees that EdgeComponent lifecycle transitions follow the valid state machine: draft → active → deprecated → retired, with no backward"))
+    (:required [:business-edge-records/entityId :business-edge-records/domainName :business-edge-records/tlsVerified :business-edge-records/boundAt :business-edge-records/revokedAt])
+    (:invariant "sealed == true implies sealedAt != null && no subsequent writes allowed")
+    (:meaning "Guarantees that once a MeteringTotal is sealed, no further mutations are permitted."))
 
   (class :business-edge-records/ApiKeyMetadata
     (:extends [:kotoba/Resource])
-    (:implements [:business-edge-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :business-edge-records/entityId)
-    (:required [:business-edge-records/entityId :business-edge-records/keyPrefix :business-edge-records/issuedAt :business-edge-records/expiresAt :business-edge-records/isRevoked :business-edge-records/scopeCount])
-    (:invariant "For each EdgeComponent, ApiKeyMetadata, or MeteringTotal, exactly one owningTenant link must exist.")
-    (:meaning "Ensures that every EdgeComponent, ApiKeyMetadata, and MeteringTotal is owned by exactly one TenantRecord, and that orphaned records are reje"))
-
-  (class :business-edge-records/MeteringTotal
-    (:extends [:kotoba/Resource])
-    (:implements [:business-edge-records/DomainGovernedArtifact])
-    (:primary-key :business-edge-records/entityId)
-    (:required [:business-edge-records/entityId :business-edge-records/meteringDate :business-edge-records/invocationCount :business-edge-records/totalBytesServed :business-edge-records/isSealed :business-edge-records/sealedAt])
-    (:invariant "No two CustomDomainBinding records may share the same domainName under the same owningTenant.")
-    (:meaning "Prevents duplicate CustomDomainBinding records for the same domainName within the same tenant scope."))
+    (:required [:business-edge-records/entityId :business-edge-records/keyPrefix :business-edge-records/issuedAt :business-edge-records/expiresAt :business-edge-records/revoked :business-edge-records/revokedAt])
+    (:invariant "revokedAt != null implies status is permanently terminal")
+    (:meaning "Ensures that a revoked CustomDomainBinding cannot be reactivated without creating a new binding record."))
 
   (class :business-edge-records/TenantRecord
     (:extends [:kotoba/Resource])
-    (:implements [:business-edge-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :business-edge-records/entityId)
-    (:required [:business-edge-records/entityId :business-edge-records/tenantHandle :business-edge-records/displayName :business-edge-records/provisionedAt :business-edge-records/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A tenant entity that owns edge components, API keys, and metering totals within the business-edge record layer."))
+    (:required [:business-edge-records/entityId :business-edge-records/tenantId :business-edge-records/displayName :business-edge-records/quotaTier :business-edge-records/activeComponents])
+    (:invariant "revoked == false implies now() < expiresAt")
+    (:meaning "Prevents use of an ApiKeyMetadata record past its expiresAt timestamp."))
+
+  (class :business-edge-records/MeteringTotal
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :business-edge-records/entityId)
+    (:required [:business-edge-records/entityId :business-edge-records/meteringDate :business-edge-records/invocationCount :business-edge-records/egressBytes :business-edge-records/sealed :business-edge-records/sealedAt])
+    (:invariant "activeComponents <= quotaTierLimit[quotaTier]")
+    (:meaning "Enforces that activeComponents on a TenantRecord does not exceed the quota tier limit."))
 
   (relation :business-edge-records/tenantOwnsComponent
     (:from :business-edge-records/TenantRecord)
     (:to :business-edge-records/EdgeComponent)
-    (:foreign-key :business-edge-records/entityId))
-
-  (relation :business-edge-records/tenantHasApiKey
-    (:from :business-edge-records/TenantRecord)
-    (:to :business-edge-records/ApiKeyMetadata)
-    (:foreign-key :business-edge-records/entityId))
-
-  (relation :business-edge-records/tenantHasMeteringTotal
-    (:from :business-edge-records/TenantRecord)
-    (:to :business-edge-records/MeteringTotal)
     (:foreign-key :business-edge-records/entityId))
 
   (relation :business-edge-records/componentBoundToDomain
@@ -70,39 +67,61 @@
     (:to :business-edge-records/CustomDomainBinding)
     (:foreign-key :business-edge-records/entityId))
 
+  (relation :business-edge-records/tenantHasApiKey
+    (:from :business-edge-records/TenantRecord)
+    (:to :business-edge-records/ApiKeyMetadata)
+    (:foreign-key :business-edge-records/entityId))
+
+  (relation :business-edge-records/tenantMeteringTotal
+    (:from :business-edge-records/TenantRecord)
+    (:to :business-edge-records/MeteringTotal)
+    (:foreign-key :business-edge-records/entityId))
+
   (relation :business-edge-records/apiKeyAuthorizesComponent
     (:from :business-edge-records/ApiKeyMetadata)
     (:to :business-edge-records/EdgeComponent)
     (:foreign-key :business-edge-records/entityId))
 
+  (cross-relation :business-edge-records/businessEdgeRecordsToRepositoryAnchor
+    (:from :business-edge-records/EdgeComponent)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :business-edge-records/repositoryAnchorId))
+
+  (cross-relation :business-edge-records/businessEdgeRecordsToCanonicalParent
+    (:from :business-edge-records/EdgeComponent)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :business-edge-records/canonicalTargetId))
+
   (action :business-edge-records/register-edge-component
     (:target :business-edge-records/EdgeComponent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID."))
+    (:meaning "Creates a new EdgeComponent record with initial status of draft and computes the validation digest."))
 
   (action :business-edge-records/activate-component-version
     (:target :business-edge-records/EdgeComponent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation."))
-
-  (action :business-edge-records/seal-metering-total
-    (:target :business-edge-records/MeteringTotal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Applies the E2E sealing path to a MeteringTotal record so the substrate cannot read its contents."))
-
-  (action :business-edge-records/revoke-api-key
-    (:target :business-edge-records/ApiKeyMetadata)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks an ApiKeyMetadata record as revoked, preventing further authenticated access."))
+    (:meaning "Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission."))
 
   (action :business-edge-records/bind-custom-domain
     (:target :business-edge-records/CustomDomainBinding)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new CustomDomainBinding record linking a domain name to an edge component or tenant namespace."))
+    (:meaning "Creates a CustomDomainBinding linking a domain to an edge component and initiates TLS verification."))
+
+  (action :business-edge-records/revoke-api-key
+    (:target :business-edge-records/ApiKeyMetadata)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an ApiKeyMetadata record as revoked and records the revocation timestamp."))
+
+  (action :business-edge-records/seal-metering-total
+    (:target :business-edge-records/MeteringTotal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Seals a MeteringTotal record making it immutable and unreadable by the substrate."))
 
 )

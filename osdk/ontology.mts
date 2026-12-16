@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-business-edge under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objEdgeComponent = defineObject({
   apiName: "EdgeComponent",
   displayName: "Edge Component",
   pluralDisplayName: "Edge Components",
-  description: "A WASM component registered in the edge record layer, identified by its content-addressed CID and tracked through lifecycle states.",
+  description: "A versioned WASM component record that exists in the edge registry but is not executed here.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    componentCid: str(),
+    componentId: str(),
     version: int(),
-    lifecycleState: str(),
+    status: str(),
+    cidDigest: str(),
     registeredAt: ts(),
-    isSealed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +155,23 @@ export const objCustomDomainBinding = defineObject({
   apiName: "CustomDomainBinding",
   displayName: "Custom Domain Binding",
   pluralDisplayName: "Custom Domain Bindings",
-  description: "A binding record that associates a custom domain with an edge component or tenant namespace.",
+  description: "A record linking a custom domain to an edge component for routing purposes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     domainName: str(),
-    tlsStatus: str(),
+    tlsVerified: bool(),
     boundAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    revokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,7 +181,7 @@ export const objApiKeyMetadata = defineObject({
   apiName: "ApiKeyMetadata",
   displayName: "API Key Metadata",
   pluralDisplayName: "API Key Metadatas",
-  description: "Metadata record for an API key used to authenticate requests to edge components, without storing the key material itself.",
+  description: "Metadata record for an issued API key — key material is never stored here.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,36 +190,15 @@ export const objApiKeyMetadata = defineObject({
     keyPrefix: str(),
     issuedAt: ts(),
     expiresAt: ts(),
-    isRevoked: bool(),
-    scopeCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMeteringTotal = defineObject({
-  apiName: "MeteringTotal",
-  displayName: "Metering Total",
-  pluralDisplayName: "Metering Totals",
-  description: "A sealed daily usage total for a tenant, aggregated from edge component invocations and stored in a way the substrate cannot read.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    meteringDate: ts(),
-    invocationCount: int(),
-    totalBytesServed: dbl(),
-    isSealed: bool(),
-    sealedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    revoked: bool(),
+    revokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,20 +208,50 @@ export const objTenantRecord = defineObject({
   apiName: "TenantRecord",
   displayName: "Tenant Record",
   pluralDisplayName: "Tenant Records",
-  description: "A tenant entity that owns edge components, API keys, and metering totals within the business-edge record layer.",
+  description: "A record representing a tenant in the edge platform with associated quotas and metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    tenantHandle: str(),
+    tenantId: str(),
     displayName: str(),
-    provisionedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    quotaTier: str(),
+    activeComponents: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMeteringTotal = defineObject({
+  apiName: "MeteringTotal",
+  displayName: "Metering Total",
+  pluralDisplayName: "Metering Totals",
+  description: "A sealed daily usage total per tenant that cannot be read back by the substrate.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    meteringDate: ts(),
+    invocationCount: int(),
+    egressBytes: dbl(),
+    sealed: bool(),
+    sealedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -211,52 +270,6 @@ export const linkTenantOwnsComponent = defineLink({
   },
   toMany: {
     object: objEdgeComponent,
-    metadata: {
-      apiName: "owningTenant",
-      displayName: "owningTenant",
-      pluralDisplayName: "owningTenant",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTenantHasApiKey = defineLink({
-  apiName: "tenantHasApiKey",
-  one: {
-    object: objTenantRecord,
-    metadata: {
-      apiName: "apiKeys",
-      displayName: "apiKeys",
-      pluralDisplayName: "apiKeys",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objApiKeyMetadata,
-    metadata: {
-      apiName: "owningTenant",
-      displayName: "owningTenant",
-      pluralDisplayName: "owningTenant",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTenantHasMeteringTotal = defineLink({
-  apiName: "tenantHasMeteringTotal",
-  one: {
-    object: objTenantRecord,
-    metadata: {
-      apiName: "meteringTotals",
-      displayName: "meteringTotals",
-      pluralDisplayName: "meteringTotals",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMeteringTotal,
     metadata: {
       apiName: "owningTenant",
       displayName: "owningTenant",
@@ -290,6 +303,52 @@ export const linkComponentBoundToDomain = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkTenantHasApiKey = defineLink({
+  apiName: "tenantHasApiKey",
+  one: {
+    object: objTenantRecord,
+    metadata: {
+      apiName: "apiKeys",
+      displayName: "apiKeys",
+      pluralDisplayName: "apiKeys",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objApiKeyMetadata,
+    metadata: {
+      apiName: "issuingTenant",
+      displayName: "issuingTenant",
+      pluralDisplayName: "issuingTenant",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkTenantMeteringTotal = defineLink({
+  apiName: "tenantMeteringTotal",
+  one: {
+    object: objTenantRecord,
+    metadata: {
+      apiName: "meteringTotals",
+      displayName: "meteringTotals",
+      pluralDisplayName: "meteringTotals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMeteringTotal,
+    metadata: {
+      apiName: "meteredTenant",
+      displayName: "meteredTenant",
+      pluralDisplayName: "meteredTenant",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
 export const linkApiKeyAuthorizesComponent = defineLink({
   apiName: "apiKeyAuthorizesComponent",
   one: {
@@ -304,26 +363,72 @@ export const linkApiKeyAuthorizesComponent = defineLink({
   toMany: {
     object: objEdgeComponent,
     metadata: {
-      apiName: "authorizingApiKey",
-      displayName: "authorizingApiKey",
-      pluralDisplayName: "authorizingApiKey",
+      apiName: "authorizingKey",
+      displayName: "authorizingKey",
+      pluralDisplayName: "authorizingKey",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "businessEdgeRecordsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "businessEdgeRecordsGovernedRecords",
+      displayName: "businessEdgeRecordsGovernedRecords",
+      pluralDisplayName: "businessEdgeRecordsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEdgeComponent,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "businessEdgeRecordsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "businessEdgeRecordsDomainItems",
+      displayName: "businessEdgeRecordsDomainItems",
+      pluralDisplayName: "businessEdgeRecordsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEdgeComponent,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterEdgeComponent = defineCreateObjectAction({
   objectType: objEdgeComponent,
   apiName: "register-edge-component",
   displayName: "Register Edge Component",
-  description: "Creates a new EdgeComponent record with lifecycle state set to draft and registers the component CID.",
+  description: "Creates a new EdgeComponent record with initial status of draft and computes the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    componentCid: reqStr(),
+    componentId: reqStr(),
     version: reqInt(),
-    lifecycleState: reqStr(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -336,13 +441,13 @@ export const actionActivateComponentVersion = defineCreateObjectAction({
   objectType: objEdgeComponent,
   apiName: "activate-component-version",
   displayName: "Activate Component Version",
-  description: "Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation.",
+  description: "Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    componentCid: reqStr(),
+    componentId: reqStr(),
     version: reqInt(),
-    lifecycleState: reqStr(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -351,17 +456,17 @@ export const actionActivateComponentVersion = defineCreateObjectAction({
   },
 });
 
-export const actionSealMeteringTotal = defineCreateObjectAction({
-  objectType: objMeteringTotal,
-  apiName: "seal-metering-total",
-  displayName: "Seal Metering Total",
-  description: "Applies the E2E sealing path to a MeteringTotal record so the substrate cannot read its contents.",
+export const actionBindCustomDomain = defineCreateObjectAction({
+  objectType: objCustomDomainBinding,
+  apiName: "bind-custom-domain",
+  displayName: "Bind Custom Domain",
+  description: "Creates a CustomDomainBinding linking a domain to an edge component and initiates TLS verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    meteringDate: reqTs(),
-    invocationCount: reqInt(),
-    totalBytesServed: reqDbl(),
+    domainName: reqStr(),
+    tlsVerified: reqBool(),
+    boundAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,7 +479,7 @@ export const actionRevokeApiKey = defineCreateObjectAction({
   objectType: objApiKeyMetadata,
   apiName: "revoke-api-key",
   displayName: "Revoke API Key",
-  description: "Marks an ApiKeyMetadata record as revoked, preventing further authenticated access.",
+  description: "Marks an ApiKeyMetadata record as revoked and records the revocation timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -389,17 +494,17 @@ export const actionRevokeApiKey = defineCreateObjectAction({
   },
 });
 
-export const actionBindCustomDomain = defineCreateObjectAction({
-  objectType: objCustomDomainBinding,
-  apiName: "bind-custom-domain",
-  displayName: "Bind Custom Domain",
-  description: "Creates a new CustomDomainBinding record linking a domain name to an edge component or tenant namespace.",
+export const actionSealMeteringTotal = defineCreateObjectAction({
+  objectType: objMeteringTotal,
+  apiName: "seal-metering-total",
+  displayName: "Seal Metering Total",
+  description: "Seals a MeteringTotal record making it immutable and unreadable by the substrate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    domainName: reqStr(),
-    tlsStatus: reqStr(),
-    boundAt: reqTs(),
+    meteringDate: reqTs(),
+    invocationCount: reqInt(),
+    egressBytes: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

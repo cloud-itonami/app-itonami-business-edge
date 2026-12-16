@@ -19,15 +19,18 @@ import type {
 
 export namespace TenantRecord {
   export type PropertyKeys =
+    | 'activeComponents'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'provisionedAt'
-    | 'tenantHandle'
+    | 'ontologyVerificationState'
+    | 'quotaTier'
+    | 'repositoryAnchorId'
+    | 'tenantId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,6 +41,18 @@ export namespace TenantRecord {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActiveComponents'
+     */
+    readonly activeComponents: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +92,27 @@ export namespace TenantRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvisionedAt'
+     *   display name: 'QuotaTier'
      */
-    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    readonly quotaTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TenantHandle'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tenantHandle: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TenantId'
+     */
+    readonly tenantId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +155,7 @@ export interface TenantRecord extends $ObjectTypeDefinition {
     strictProps: TenantRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TenantRecord';
-    description: 'A tenant entity that owns edge components, API keys, and metering totals within the business-edge record layer.';
+    description: 'A record representing a tenant in the edge platform with associated quotas and metadata.';
     displayName: 'Tenant Record';
     icon: {
       type: 'blueprint';
@@ -143,10 +164,10 @@ export interface TenantRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       apiKeys: $ObjectMetadata.Link<ApiKeyMetadata, true>;
@@ -157,6 +178,18 @@ export interface TenantRecord extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActiveComponents'
+       */
+      activeComponents: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +229,27 @@ export interface TenantRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvisionedAt'
+       *   display name: 'QuotaTier'
        */
-      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      quotaTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenantHandle'
+       *   display name: 'RepositoryAnchorId'
        */
-      tenantHandle: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TenantId'
+       */
+      tenantId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

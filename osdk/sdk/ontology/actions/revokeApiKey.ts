@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeApiKey {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,12 +53,6 @@ export namespace revokeApiKey {
       nullable: false;
       type: 'string';
     };
-    isRevoked: {
-      displayName: 'IsRevoked';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
@@ -65,11 +65,29 @@ export namespace revokeApiKey {
       nullable: false;
       type: 'string';
     };
-    scopeCount: {
-      displayName: 'ScopeCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revoked: {
+      displayName: 'Revoked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    revokedAt: {
+      displayName: 'RevokedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace revokeApiKey {
   };
 
   /**
-   * Marks an ApiKeyMetadata record as revoked, preventing further authenticated access.
+   * Marks an ApiKeyMetadata record as revoked and records the revocation timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,13 +121,17 @@ export namespace revokeApiKey {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly keyPrefix: ActionParam.PrimitiveType<'string'>;
 
-    readonly scopeCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revoked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace revokeApiKey {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an ApiKeyMetadata record as revoked, preventing further authenticated access.
+     * Marks an ApiKeyMetadata record as revoked and records the revocation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeApiKey.Params,
@@ -132,29 +156,32 @@ export namespace revokeApiKey {
 }
 
 /**
- * Marks an ApiKeyMetadata record as revoked, preventing further authenticated access.
+ * Marks an ApiKeyMetadata record as revoked and records the revocation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
  * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
  * @param {ActionParam.PrimitiveType<"string">} keyPrefix
- * @param {ActionParam.PrimitiveType<"integer">} [scopeCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [revoked]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeApiKey extends ActionDefinition<revokeApiKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeApiKey';
-    description: 'Marks an ApiKeyMetadata record as revoked, preventing further authenticated access.';
+    description: 'Marks an ApiKeyMetadata record as revoked and records the revocation timestamp.';
     displayName: 'Revoke API Key';
     modifiedEntities: {
       ApiKeyMetadata: {

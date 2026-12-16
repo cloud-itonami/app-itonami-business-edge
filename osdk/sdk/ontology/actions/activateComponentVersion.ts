@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateComponentVersion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentCid: {
-      displayName: 'ComponentCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cidDigest: {
+      displayName: 'CidDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    componentId: {
+      displayName: 'ComponentId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,16 +59,10 @@ export namespace activateComponentVersion {
       nullable: false;
       type: 'string';
     };
-    isSealed: {
-      displayName: 'IsSealed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    lifecycleState: {
-      displayName: 'LifecycleState';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     registeredAt: {
@@ -64,6 +70,18 @@ export namespace activateComponentVersion {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,14 @@ export namespace activateComponentVersion {
   };
 
   /**
-   * Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation.
+   * Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission.
    */
   export interface Params {
-    readonly componentCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cidDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly componentId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +123,13 @@ export namespace activateComponentVersion {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateComponentVersion {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation.
+     * Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateComponentVersion.Params,
@@ -132,21 +156,24 @@ export namespace activateComponentVersion {
 }
 
 /**
- * Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation.
+ * Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} componentCid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [cidDigest]
+ * @param {ActionParam.PrimitiveType<"string">} componentId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
- * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} version
@@ -154,7 +181,7 @@ export namespace activateComponentVersion {
 export interface activateComponentVersion extends ActionDefinition<activateComponentVersion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateComponentVersion';
-    description: 'Transitions an EdgeComponent from draft to active lifecycle state, making it available for invocation.';
+    description: 'Transitions an EdgeComponent from draft to active status, requiring VALIDATE_AND_EXECUTE admission.';
     displayName: 'Activate Component Version';
     modifiedEntities: {
       EdgeComponent: {

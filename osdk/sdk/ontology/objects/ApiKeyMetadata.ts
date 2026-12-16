@@ -18,25 +18,34 @@ import type {
 
 export namespace ApiKeyMetadata {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiresAt'
     | 'governanceStatus'
-    | 'isRevoked'
     | 'issuedAt'
     | 'keyPrefix'
-    | 'scopeCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revoked'
+    | 'revokedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly authorizedComponents: EdgeComponent.ObjectSet;
-    readonly owningTenant: $SingleLinkAccessor<TenantRecord>;
+    readonly issuingTenant: $SingleLinkAccessor<TenantRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,12 +85,6 @@ export namespace ApiKeyMetadata {
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
-     */
-    readonly isRevoked: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IssuedAt'
      */
     readonly issuedAt: $PropType['timestamp'] | undefined;
@@ -94,9 +97,27 @@ export namespace ApiKeyMetadata {
     /**
      *   property status: active
      *
-     *   display name: 'ScopeCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly scopeCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Revoked'
+     */
+    readonly revoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevokedAt'
+     */
+    readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface ApiKeyMetadata extends $ObjectTypeDefinition {
     strictProps: ApiKeyMetadata.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ApiKeyMetadata';
-    description: 'Metadata record for an API key used to authenticate requests to edge components, without storing the key material itself.';
+    description: 'Metadata record for an issued API key — key material is never stored here.';
     displayName: 'API Key Metadata';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface ApiKeyMetadata extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       authorizedComponents: $ObjectMetadata.Link<EdgeComponent, true>;
-      owningTenant: $ObjectMetadata.Link<TenantRecord, false>;
+      issuingTenant: $ObjectMetadata.Link<TenantRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,12 +227,6 @@ export interface ApiKeyMetadata extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
-       */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IssuedAt'
        */
       issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -218,9 +239,27 @@ export interface ApiKeyMetadata extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ScopeCount'
+       *   display name: 'OntologyVerificationState'
        */
-      scopeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Revoked'
+       */
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevokedAt'
+       */
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

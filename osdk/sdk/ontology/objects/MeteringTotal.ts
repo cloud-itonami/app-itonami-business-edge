@@ -17,30 +17,45 @@ import type {
 
 export namespace MeteringTotal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'egressBytes'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'invocationCount'
-    | 'isSealed'
     | 'meteringDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealed'
     | 'sealedAt'
-    | 'totalBytesServed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly owningTenant: $SingleLinkAccessor<TenantRecord>;
+    readonly meteredTenant: $SingleLinkAccessor<TenantRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressBytes'
+     */
+    readonly egressBytes: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +89,33 @@ export namespace MeteringTotal {
     /**
      *   property status: active
      *
-     *   display name: 'IsSealed'
-     */
-    readonly isSealed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'MeteringDate'
      */
     readonly meteringDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SealedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sealedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalBytesServed'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalBytesServed: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sealed'
+     */
+    readonly sealed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedAt'
+     */
+    readonly sealedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface MeteringTotal extends $ObjectTypeDefinition {
     strictProps: MeteringTotal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MeteringTotal';
-    description: 'A sealed daily usage total for a tenant, aggregated from edge component invocations and stored in a way the substrate cannot read.';
+    description: 'A sealed daily usage total per tenant that cannot be read back by the substrate.';
     displayName: 'Metering Total';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface MeteringTotal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      owningTenant: $ObjectMetadata.Link<TenantRecord, false>;
+      meteredTenant: $ObjectMetadata.Link<TenantRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface MeteringTotal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressBytes'
+       */
+      egressBytes: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +230,33 @@ export interface MeteringTotal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSealed'
-       */
-      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'MeteringDate'
        */
       meteringDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SealedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalBytesServed'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalBytesServed: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sealed'
+       */
+      sealed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedAt'
+       */
+      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
